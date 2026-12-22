@@ -55,9 +55,9 @@
   .seg{display:grid;grid-template-columns:repeat(3,1fr);background:#eef0f3;border-radius:12px;padding:3px;margin-top:14px}
   .seg button{border:0;background:none;padding:10px 4px;font-size:15px;font-weight:600;border-radius:10px;color:var(--muted);cursor:pointer}
   .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-  .when{display:none;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .when{display:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
   .when.show{display:grid}
-  .when input{width:100%;font-size:18px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+  .when input{width:100%;min-width:0;font-size:18px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
   .row{display:flex;align-items:center;justify-content:space-between;margin-top:14px;gap:10px}
   .toggle{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink);cursor:pointer;user-select:none}
   .toggle input{width:22px;height:22px;accent-color:var(--accent)}
@@ -106,7 +106,7 @@
   .kid button:disabled{background:#eef0f3;color:var(--muted)}
   .ctx{background:var(--accent);color:#fff;border-radius:var(--r);padding:14px 16px;margin-top:14px}
   .ctx b{display:block;font-size:18px}
-  .ctx span{font-size:14px;opacity:.9}
+  .ctx span{font-size:14px;opacity:.9;display:block}
   .trip.fit{border-color:var(--good)}
   .tag.fit{background:#e3f4ec;color:var(--good)}
   .dlg h3{font-size:17px;margin:20px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
@@ -190,6 +190,7 @@
 <dialog id="settings">
   <form class="dlg" method="dialog" id="settingsForm" autocomplete="off">
     <h2>Inställningar</h2>
+    <div id="apiTop"></div>
     <div class="field">
       <label for="sHome">🏠 Hemmets hållplats</label>
       <input id="sHome" placeholder="Sök hållplats">
@@ -210,13 +211,15 @@
       <div class="field"><label for="sMargin">Framme före lektion (min)</label><input id="sMargin" type="number" inputmode="numeric" min="0" max="60"></div>
       <div class="field"><label for="sAfter">Från lektion till buss (min)</label><input id="sAfter" type="number" inputmode="numeric" min="0" max="60"></div>
     </div>
+    <section id="apiSec">
     <h3>🔑 API</h3>
     <div class="field">
       <label for="sKey">ResRobot API-nyckel (Trafiklab)</label>
       <input id="sKey" placeholder="Lämna tomt för demoläge" inputmode="text" spellcheck="false">
     </div>
     <p>Skapa ett gratis konto på <a href="https://www.trafiklab.se" target="_blank" rel="noopener">trafiklab.se</a>, lägg till API:t <b>ResRobot v2.1</b> i ett projekt och klistra in nyckeln här. ResRobot har tidtabeller för alla bolag i Sverige. Nyckeln sparas bara i den här webbläsaren.</p>
-    <div class="actions">
+    </section>
+    <div class="actions" id="sActions">
       <button type="button" class="btn-sec" id="sCancel">Avbryt</button>
       <button type="button" class="btn-pri" id="sSave">Spara</button>
     </div>
@@ -230,12 +233,16 @@
   const STORE = 'skolresan.v1';
 
   // ---------- Lagring ----------
-  let cfg = { key:'', home:null, school:null, busOnly:true, maxWalk:500, margin:10, after:5,
-    kids:[{ name:'Nils', first:{}, last:{} }, { name:'Olle', first:{}, last:{} }] };
+  const defaultKids = () => ['Barn 1', 'Barn 2'].map(name => ({ name, first:{}, last:{} }));
+  let cfg = { key:'', home:null, school:null, busOnly:true, maxWalk:500, margin:10, after:5, kids:null };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch(e){}
-  if (!Array.isArray(cfg.kids) || !cfg.kids.length) cfg.kids = [{ name:'Nils', first:{}, last:{} }, { name:'Olle', first:{}, last:{} }];
+  if (!Array.isArray(cfg.kids) || !cfg.kids.length) cfg.kids = defaultKids();
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(cfg)); } catch(e){} };
-  const live = () => !!(cfg.key && cfg.key.trim());
+  // Medan inställningarna är öppna gäller nyckeln som står i fältet, så att rätt hållplatser föreslås
+  const activeKey = () => ($('#settings').open ? $('#sKey').value : cfg.key || '').trim();
+  const live = () => !!activeKey();
+  // Demohållplatser går inte att söka på i ResRobot, och tvärtom
+  const usable = stop => stop && String(stop.id).startsWith('demo') !== live() ? stop : null;
   const maxWalk = () => Number.isFinite(+cfg.maxWalk) ? +cfg.maxWalk : 500;
 
   // ---------- Hjälpare ----------
@@ -285,41 +292,57 @@
   }
 
   // ---------- ResRobot ----------
-  async function apiGet(path, params){
+  async function apiGet(path, params, signal){
     const u = new URL(API + '/' + path);
-    Object.entries({ ...params, format:'json', accessId:cfg.key.trim(), lang:'sv' }).forEach(([k,v]) => u.searchParams.set(k, v));
-    let res;
-    try { res = await fetch(u); }
-    catch(e){ throw new Error('Kunde inte nå ResRobot. Kontrollera nätet – eller öppna sidan från en vanlig webbadress/fil i stället för i en förhandsvisning som blockerar externa anrop.'); }
-    const j = await res.json().catch(() => ({}));
+    Object.entries({ ...params, format:'json', accessId:activeKey(), lang:'sv' }).forEach(([k,v]) => u.searchParams.set(k, v));
+    const ctl = new AbortController();
+    let timedOut = false;
+    const timer = setTimeout(() => { timedOut = true; ctl.abort(); }, 15000);
+    const stop = () => ctl.abort();
+    if (signal) { if (signal.aborted) stop(); else signal.addEventListener('abort', stop, { once:true }); }
+    let res, j;
+    try {
+      res = await fetch(u, { signal: ctl.signal });
+      j = await res.json().catch(e => { if (e.name === 'AbortError') throw e; return {}; });
+    } catch(e) {
+      if (signal && signal.aborted) throw e;
+      throw new Error(timedOut ? 'ResRobot svarar inte just nu. Försök igen om en stund.' : 'Kunde inte nå ResRobot. Kontrollera internetanslutningen och försök igen.');
+    } finally {
+      clearTimeout(timer);
+      if (signal) signal.removeEventListener('abort', stop);
+    }
     if (!res.ok || j.errorCode) {
-      if (res.status === 401 || res.status === 403 || /key|auth/i.test(j.errorCode||'')) throw new Error('API-nyckeln godtogs inte. Kontrollera att den gäller ResRobot v2.1.');
+      const code = j.errorCode || '';
+      if (/QUOTA|TOO_MANY/i.test(code) || res.status === 429) throw new Error('För många sökningar mot ResRobot just nu. Vänta en stund och försök igen.');
+      if (res.status === 401 || res.status === 403 || /key|auth/i.test(code)) throw new Error('API-nyckeln godtogs inte. Kontrollera att den gäller ResRobot v2.1.');
       throw new Error(j.errorText || `ResRobot svarade med fel (${res.status}).`);
     }
     return j;
   }
 
-  async function findStops(q){
-    if (!live()) {
-      const s = q.toLowerCase();
-      return DEMO_STOPS.filter(x => x.name.toLowerCase().includes(s)).slice(0,8);
-    }
-    const j = await apiGet('location.name', { input: q + '?', type:'S', maxNo:8 });
-    return arr(j.stopLocationOrCoordLocation).map(x => x.StopLocation).filter(Boolean).map(s => ({ name:s.name, id:s.extId || s.id }));
+  const stopCache = new Map();   // sparar API-anrop när samma text skrivs igen
+  async function findStops(q, signal){
+    const s = q.toLowerCase();
+    if (!live()) return DEMO_STOPS.filter(x => x.name.toLowerCase().includes(s)).slice(0,8);
+    const k = activeKey() + '|' + s;
+    if (stopCache.has(k)) return stopCache.get(k);
+    const j = await apiGet('location.name', { input: q + '?', type:'S', maxNo:8 }, signal);
+    const stops = arr(j.stopLocationOrCoordLocation).map(x => x.StopLocation).filter(Boolean).map(x => ({ name:x.name, id:x.extId || x.id }));
+    stopCache.set(k, stops);
+    return stops;
   }
 
   function legTime(p){ return { t: toDate(p.date, p.time), rt: p.rtTime ? toDate(p.rtDate || p.date, p.rtTime) : null }; }
 
-  async function liveTrips(from, to, when, arrival){
-    const params = { originId:from.id, destId:to.id, date:ymd(when), time:hm(when), numF:6, passlist:0 };
-    if (arrival) { params.searchForArrival = 1; delete params.numF; } // ResRobot godtar inte numB=6; låt API:t välja antal
+  async function liveTrips(from, to, when, arrival, signal){
+    const params = { originId:from.id, destId:to.id, date:ymd(when), time:hm(when), passlist:0 };
+    if (arrival) params.searchForArrival = 1; else params.numF = 6; // numF/numB ignoreras vid ankomstsökning
     if (cfg.busOnly) params.products = 8 + 128; // expressbuss + buss
     const mw = maxWalk();
     params.originWalk = `1,0,${mw}`;
     params.destWalk = `1,0,${mw}`;
-    const j = await apiGet('trip', params);
-    return arr(j.Trip).map(tr => {
-      const raw = arr(tr.LegList && tr.LegList.Leg);
+    const j = await apiGet('trip', params, signal);
+    return arr(j.Trip).map(tr => arr(tr.LegList && tr.LegList.Leg)).filter(raw => raw.length).map(raw => {
       const legs = raw.map(l => {
         const o = legTime(l.Origin), d = legTime(l.Destination);
         if (l.type === 'JNY') {
@@ -330,31 +353,38 @@
             cat: p.catOutL || p.catOut || 'Buss', direction: l.direction || l.Destination.name };
         }
         const wd = Math.max(1, Math.round((d.t - o.t)/60000));
-        return { type:'WALK', dur: wd, dist: l.dist != null ? +l.dist : null };
+        const dist = l.dist != null ? +l.dist : null;
+        // TRSF utan sträcka är väntan vid byte, inte en promenad
+        return { type: l.type === 'TRSF' && !dist ? 'WAIT' : 'WALK', dur: wd, dist };
       });
       const first = raw[0], last = raw[raw.length-1];
       const o = legTime(first.Origin), d = legTime(last.Destination);
       return { dep:o.t, arr:d.t, depRt:o.rt, arrRt:d.rt, legs };
-    }).filter(t => t.legs.every(l => l.type !== 'WALK' || l.dist == null || l.dist <= maxWalk()));
+    }).filter(t => t.legs.every(l => l.type !== 'WALK' || l.dist == null || l.dist <= mw));
   }
 
   // ---------- Autocomplete ----------
   function autocomplete(input, onPick){
     const box = input.parentElement.querySelector('.sugg');
-    let items = [];
+    let items = [], ctl = null;
     const hide = () => { box.style.display = 'none'; };
+    const show = html => { box.innerHTML = html; box.style.display = 'block'; };
+    const info = text => show(`<button type="button" disabled>${esc(text)}</button>`);
     const run = debounce(async () => {
       const q = input.value.trim();
-      if (q.length < 2) return hide();
-      try { items = await findStops(q); }
-      catch(e){ items = []; box.innerHTML = `<button type="button" disabled>${esc(e.message)}</button>`; box.style.display='block'; return; }
-      if (!items.length) { box.innerHTML = '<button type="button" disabled>Inga hållplatser hittades</button>'; box.style.display='block'; return; }
-      box.innerHTML = items.map((s,i) => `<button type="button" data-i="${i}">${esc(s.name)}</button>`).join('');
-      box.style.display = 'block';
-    }, 250);
-    input.addEventListener('input', () => { input._stop = null; run(); });
+      if (q.length < 2 || input._stop) return hide();
+      const my = ctl = new AbortController();
+      try {
+        const found = await findStops(q, my.signal);
+        if (my.signal.aborted) return;          // användaren har hunnit skriva vidare
+        items = found;
+        if (!items.length) return info('Inga hållplatser hittades');
+        show(items.map((s,i) => `<button type="button" data-i="${i}">${esc(s.name)}</button>`).join(''));
+      } catch(e) { if (!my.signal.aborted) { items = []; info(e.message); } }
+    }, 300);
+    input.addEventListener('input', () => { input._stop = null; if (ctl) ctl.abort(); run(); });
     input.addEventListener('focus', () => input.select && input.select());
-    input.addEventListener('blur', () => setTimeout(hide, 180));
+    input.addEventListener('blur', () => { if (ctl) ctl.abort(); setTimeout(hide, 180); });
     box.addEventListener('mousedown', e => e.preventDefault());
     box.addEventListener('click', e => {
       const b = e.target.closest('button[data-i]'); if (!b) return;
@@ -366,18 +396,20 @@
 
   // ---------- Tillstånd ----------
   const fromI = $('#from'), toI = $('#to');
-  let mode = 'now', lastTrips = [], opFilter = 'Alla', lastQuery = null;
+  let mode = 'now', lastTrips = [], opFilter = 'Alla', lastQuery = null, searchCtl = null;
+  let ctx = null;          // barnets resa: { title, sub, kind:'arr'|'dep', target:Date }
+  const open = new Set();  // utfällda resor
+  // Lämna barnets sökning; dess datum och klockslag ska inte hänga kvar i nästa sökning
+  const leaveKid = resetTime => { if (ctx && resetTime) setMode('now'); ctx = null; };
 
-  autocomplete(fromI, () => toI._stop ? search() : toI.focus());
-  autocomplete(toI, () => fromI._stop && search());
+  autocomplete(fromI, () => { leaveKid(); markQuick(); toI._stop ? search() : toI.focus(); });
+  autocomplete(toI, () => { leaveKid(); markQuick(); if (fromI._stop) search(); });
 
-  $('#swap').onclick = () => { const a = fromI._stop, b = toI._stop; setStop(fromI, b); setStop(toI, a); markQuick(); if (a && b) search(); };
+  $('#swap').onclick = () => { const a = fromI._stop, b = toI._stop; leaveKid(true); setStop(fromI, b); setStop(toI, a); markQuick(); if (a && b) search(); };
 
   $('#mode').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    mode = b.dataset.m;
-    [...$('#mode').children].forEach(x => x.classList.toggle('on', x === b));
-    $('#when').classList.toggle('show', mode !== 'now');
+    setMode(b.dataset.m);
     if (mode !== 'now' && !$('#time').value) { const d = new Date(); $('#date').value = ymd(d); $('#time').value = hm(d); }
   });
 
@@ -399,13 +431,12 @@
     if (!cfg.home || !cfg.school) return openSettings();
     setStop(fromI, cfg[a]); setStop(toI, cfg[b]); markQuick(); search();
   }
-  $('#toSchool').onclick = () => { ctx = null; quick('home','school'); };
-  $('#toHome').onclick = () => { ctx = null; quick('school','home'); };
+  $('#toSchool').onclick = () => { leaveKid(true); quick('home','school'); };
+  $('#toHome').onclick = () => { leaveKid(true); quick('school','home'); };
 
   // ---------- Barnens schema ----------
   const WD = ['Sön','Mån','Tis','Ons','Tor','Fre','Lör'];
   const WDL = ['söndag','måndag','tisdag','onsdag','torsdag','fredag','lördag'];
-  let ctx = null;   // { title, sub, kind:'arr'|'dep', target:Date }
 
   const atTime = (day, t) => { const [H,M] = t.split(':').map(Number); const d = new Date(day); d.setHours(H, M, 0, 0); return d; };
   function nextSchoolDay(kid, key, isDone){
@@ -449,8 +480,12 @@
         <button data-k="${i}" data-d="home" ${b ? '' : 'disabled'}>🏠 Hem<small>${b ? `${dayLabel(b.day)} · slutar ${b.t}` : 'Inget schema'}</small></button>
       </div></div>`;
     }).join('');
-    box.querySelectorAll('button[data-k]').forEach(btn => btn.onclick = () => kidSearch(cfg.kids[+btn.dataset.k], btn.dataset.d));
   }
+
+  $('#kids').addEventListener('click', e => {
+    const b = e.target.closest('button[data-k]');
+    if (b) kidSearch(cfg.kids[+b.dataset.k], b.dataset.d);
+  });
 
   function setMode(m){
     mode = m;
@@ -549,30 +584,30 @@
   function openSettings(){
     setStop(sHome, cfg.home); setStop(sSchool, cfg.school); $('#sKey').value = cfg.key || ''; $('#sWalk').value = cfg.maxWalk;
     $('#sMargin').value = cfg.margin; $('#sAfter').value = cfg.after; renderKidsEdit();
+    // Utan nyckel hamnar API-delen överst, eftersom hållplatserna beror på den
+    if (cfg.key) $('#sActions').before($('#apiSec')); else $('#apiTop').after($('#apiSec'));
     try { dlg.showModal(); } catch(e){ dlg.setAttribute('open',''); }
   }
   $('#openSettings').onclick = openSettings;
   $('#bannerSettings').onclick = openSettings;
   $('#sCancel').onclick = () => dlg.close();
   $('#sSave').onclick = () => {
-    const newKey = $('#sKey').value.trim();
-    const modeChanged = !!newKey !== live() || newKey !== cfg.key;
-    cfg.key = newKey;
-    const w = parseInt($('#sWalk').value, 10);
-    cfg.maxWalk = Number.isFinite(w) && w >= 0 ? Math.min(w, 3000) : 500;
-    const num = (id, def) => { const v = parseInt($(id).value, 10); return Number.isFinite(v) && v >= 0 ? Math.min(v, 60) : def; };
-    cfg.margin = num('#sMargin', 10); cfg.after = num('#sAfter', 5);
+    const wasLive = !!(cfg.key || '').trim();
+    cfg.key = $('#sKey').value.trim();
+    const num = (id, def, max) => { const v = parseInt($(id).value, 10); return Number.isFinite(v) && v >= 0 ? Math.min(v, max) : def; };
+    cfg.maxWalk = num('#sWalk', 500, 3000);
+    cfg.margin = num('#sMargin', 10, 60); cfg.after = num('#sAfter', 5, 60);
     cfg.kids = readKidsEdit();
-    cfg.home = sHome._stop || (sHome.value.trim() ? cfg.home : null);
-    cfg.school = sSchool._stop || (sSchool.value.trim() ? cfg.school : null);
-    if (modeChanged && !sHome._stop) cfg.home = null;   // hållplats-id skiljer mellan demo och live
-    if (modeChanged && !sSchool._stop) cfg.school = null;
-    save(); refreshQuick(); markQuick(); renderKids(); dlg.close();
-    if (modeChanged) { setStop(fromI, null); setStop(toI, null); $('#out').innerHTML=''; }
+    const pick = (input, old) => usable(input._stop || (input.value.trim() ? old : null));
+    cfg.home = pick(sHome, cfg.home); cfg.school = pick(sSchool, cfg.school);
+    save(); dlg.close();
+    if (wasLive !== live()) { cancelSearch(); lastTrips = []; $('#out').innerHTML = ''; }
+    leaveKid(true); setStop(fromI, cfg.home); setStop(toI, cfg.school);
+    refreshQuick(); markQuick(); renderKids();
   };
 
   // ---------- Sök ----------
-  $('#form').addEventListener('submit', e => { e.preventDefault(); ctx = null; search(); });
+  $('#form').addEventListener('submit', e => { e.preventDefault(); leaveKid(); search(); });
 
   function whenNow(){
     if (mode === 'now') return { when:new Date(), arrival:false };
@@ -581,33 +616,50 @@
   }
 
   async function search(later){
-    const from = fromI._stop, to = toI._stop;
     const out = $('#out');
-    if (!from || !to) { out.innerHTML = `<div class="err">Välj både avgångs- och ankomsthållplats i listan som visas när du skriver.</div>`; return; }
-    if (from.id === to.id) { out.innerHTML = `<div class="err">Avgång och ankomst är samma hållplats.</div>`; return; }
-    let q = later ? { ...lastQuery } : { from, to, ...whenNow() };
-    if (later) { q.when = new Date(lastTrips[lastTrips.length-1].dep.getTime() + 60000); q.arrival = false; }
-    const btn = $('#go'); btn.disabled = true; btn.textContent = 'Söker…';
-    if (!later) out.innerHTML = `<div class="status">Söker resor…</div>`;
+    const q = later ? { ...lastQuery } : { from:fromI._stop, to:toI._stop, ...whenNow() };
+    cancelSearch();                       // bara den senaste sökningen får visas
+    const fail = text => { lastTrips = []; out.innerHTML = `${ctxHTML()}<div class="err">${esc(text)}</div>`; };
+    if (!q.from || !q.to) return fail('Välj både avgångs- och ankomsthållplats i listan som visas när du skriver.');
+    if (q.from.id === q.to.id) return fail('Avgång och ankomst är samma hållplats.');
+    if (later) { q.when = addMin(new Date(Math.max(...lastTrips.map(t => +t.dep))), 1); q.arrival = false; }
+    const my = searchCtl = new AbortController();
+    const btn = later ? $('#more') : $('#go');
+    btn.disabled = true; btn.textContent = 'Söker…';
+    if (!later) { lastTrips = []; out.innerHTML = `<div class="status">Söker resor…</div>`; }
     try {
-      const trips = live() ? await liveTrips(q.from, q.to, q.when, q.arrival) : demoTrips(q.from, q.to, q.when, q.arrival);
+      const trips = live() ? await liveTrips(q.from, q.to, q.when, q.arrival, my.signal) : demoTrips(q.from, q.to, q.when, q.arrival);
+      if (my.signal.aborted) return;
+      cancelSearch();
+      const before = lastTrips.length;
       lastQuery = q;
-      lastTrips = later ? dedupe([...lastTrips, ...trips]) : trips;
-      if (!later) opFilter = 'Alla';
-      render();
+      lastTrips = dedupe([...lastTrips, ...trips]).sort((a,b) => a.dep - b.dep);
+      if (!later) { opFilter = 'Alla'; open.clear(); }
+      render(later && lastTrips.length === before ? 'Inga senare resor hittades.' : '');
     } catch(e) {
-      out.innerHTML = `<div class="err">${esc(e.message)}</div>`;
-    } finally { btn.disabled = false; btn.textContent = 'Sök resa'; }
+      if (my.signal.aborted) return;
+      cancelSearch();
+      later ? render(e.message) : fail(e.message);   // behåll resor som redan visas
+    }
   }
-  const dedupe = list => { const seen = new Set(); return list.filter(t => { const k = +t.dep + '|' + +t.arr + '|' + t.legs.map(l=>l.line).join(); return seen.has(k) ? false : seen.add(k); }); };
+  function cancelSearch(){
+    if (searchCtl) searchCtl.abort();
+    searchCtl = null;
+    $('#go').disabled = false; $('#go').textContent = 'Sök resa';
+  }
+  const tripKey = t => +t.dep + '|' + +t.arr + '|' + t.legs.map(l => l.line).join();
+  const dedupe = list => [...new Map(list.map(t => [tripKey(t), t])).values()];
 
   // ---------- Visa ----------
   const opsOf = t => [...new Set(t.legs.filter(l => l.type==='JNY').map(l => l.operator))];
   const mins = (a,b) => Math.round((b - a)/60000);
 
-  function render(){
+  const ctxHTML = extra => ctx ? `<div class="ctx"><b>${esc(ctx.title)}</b><span>${esc(ctx.sub)}</span>${extra ? `<span>${esc(extra)}</span>` : ''}</div>` : '';
+  const icon = cat => /tunnelbana/i.test(cat) ? '🚇' : /spårv/i.test(cat) ? '🚊' : /tåg/i.test(cat) ? '🚆' : /färj|båt/i.test(cat) ? '⛴️' : '🚌';
+
+  function render(note){
     const out = $('#out');
-    if (!lastTrips.length) { out.innerHTML = `${ctx ? `<div class="ctx"><b>${esc(ctx.title)}</b><span>${esc(ctx.sub)}</span></div>` : ''}<div class="status">Inga resor hittades för den tiden.${cfg.busOnly ? ' Prova att slå av ”Endast buss”.' : ''} Längsta gångavstånd är ${maxWalk()} m – kan ändras under ⚙️.</div>`; return; }
+    if (!lastTrips.length) { out.innerHTML = `${ctxHTML()}<div class="status">Inga resor hittades för den tiden.${cfg.busOnly ? ' Prova att slå av ”Endast buss”.' : ''} Längsta gångavstånd är ${maxWalk()} m – kan ändras under ⚙️.</div>`; return; }
     const ops = [...new Set(lastTrips.flatMap(opsOf))].sort((a,b)=>a.localeCompare(b,'sv'));
     const shown = lastTrips.filter(t => opFilter === 'Alla' || opsOf(t).includes(opFilter));
     const fastest = Math.min(...shown.map(t => mins(t.depRt||t.dep, t.arrRt||t.arr)));
@@ -617,19 +669,23 @@
     if (ctx && ctx.kind === 'arr') {
       shown.forEach((t, i) => { if ((t.arrRt||t.arr) <= ctx.target && (fit < 0 || (t.depRt||t.dep) > (shown[fit].depRt||shown[fit].dep))) fit = i; });
     } else if (ctx) fit = shown.findIndex(t => (t.depRt||t.dep) >= ctx.target);
-    const ctxHTML = ctx ? `<div class="ctx"><b>${esc(ctx.title)}</b><span>${esc(ctx.sub)}</span></div>` : '';
+    const noFit = ctx && fit < 0 ? (ctx.kind === 'arr' ? 'Ingen av resorna är framme i tid.' : 'Ingen av resorna går efter skolan.') : '';
 
-    out.innerHTML = `${ctxHTML}
+    out.innerHTML = `${ctxHTML(noFit)}
       ${ops.length > 1 ? `<div class="filters">${['Alla', ...ops].map(o => `<button class="chip ${o===opFilter?'on':''}" data-op="${esc(o)}">${esc(o)}</button>`).join('')}</div>` : '<div style="height:4px"></div>'}
-      <div class="trips">${shown.map((t,i) => tripHTML(t, i, fastest, now, !ctx && i === firstUpcoming, i === fit)).join('')}</div>
+      <div class="trips">${shown.map((t,i) => tripHTML(t, fastest, now, !ctx && i === firstUpcoming, i === fit)).join('')}</div>
+      ${note ? `<div class="err">${esc(note)}</div>` : ''}
       <button class="more" id="more">Visa senare resor</button>`;
-
-    out.querySelectorAll('.chip').forEach(c => c.onclick = () => { opFilter = c.dataset.op; render(); });
-    out.querySelectorAll('.trip').forEach(c => c.onclick = () => c.classList.toggle('open'));
-    const m = $('#more'); if (m) m.onclick = () => search(true);
   }
 
-  function tripHTML(t, i, fastest, now, next, fit){
+  $('#out').addEventListener('click', e => {
+    const chip = e.target.closest('.chip'), trip = e.target.closest('.trip');
+    if (chip) { opFilter = chip.dataset.op; render(); }
+    else if (e.target.closest('#more')) search(true);
+    else if (trip) { const k = trip.dataset.key; open.has(k) ? open.delete(k) : open.add(k); trip.classList.toggle('open'); }
+  });
+
+  function tripHTML(t, fastest, now, next, fit){
     const dep = t.depRt || t.dep, arr = t.arrRt || t.arr;
     const d = mins(dep, arr);
     const jny = t.legs.filter(l => l.type === 'JNY');
@@ -645,19 +701,19 @@
     const rt = (delayDep || delayArr) ? `<span class="rt">${delayDep ? `Avgår ${delayDep>0?'+':''}${delayDep} min` : ''}${delayDep && delayArr ? ' · ' : ''}${delayArr ? `Framme ${delayArr>0?'+':''}${delayArr} min` : ''} (realtid)</span>` : '';
 
     const chips = t.legs.map(l => l.type === 'JNY'
-      ? `<span class="line">🚌 ${esc(l.line)} <i>${esc(l.operator)}</i></span>`
-      : `<span class="walk">🚶 ${l.dur} min</span>`).join('<span class="sep">›</span>');
+      ? `<span class="line">${icon(l.cat)} ${esc(l.line)} <i>${esc(l.operator)}</i></span>`
+      : `<span class="walk">${l.type === 'WAIT' ? 'Byte' : '🚶'} ${l.dur} min</span>`).join('<span class="sep">›</span>');
 
     const steps = t.legs.map(l => l.type === 'JNY'
       ? `<div class="step"><b>${hm(l.depRt||l.dep)}</b><div>${esc(l.from)}<div class="sub">${esc(l.cat)} ${esc(l.line)} mot ${esc(l.direction)} · ${esc(l.operator)}</div></div></div>
          <div class="step"><b>${hm(l.arrRt||l.arr)}</b><div>${esc(l.to)}</div></div>`
-      : `<div class="step"><b></b><div class="sub">🚶 Gå ${l.dur} min${l.dist ? ` (${l.dist} m)` : ''}</div></div>`).join('');
+      : `<div class="step"><b></b><div class="sub">${l.type === 'WAIT' ? 'Byte' : '🚶 Gå'} ${l.dur} min${l.dist ? ` (${l.dist} m)` : ''}</div></div>`).join('');
 
     const tags = [];
     if (fit) tags.push('✓ Passar bäst');
     if (next) tags.push('Nästa avgång');
     if (d === fastest) tags.push('Snabbast');
-    return `<div class="trip ${fit ? 'fit' : next ? 'best' : ''}">
+    return `<div class="trip ${fit ? 'fit' : next ? 'best' : ''} ${open.has(tripKey(t)) ? 'open' : ''}" data-key="${esc(tripKey(t))}">
       ${tags.length ? `<span class="tag ${fit ? 'fit' : ''}">${tags.join(' · ')}</span>` : ''}
       <div class="top">
         <div><div class="times">${hm(dep)}<span class="arrow">→</span>${hm(arr)}</div>${rt}</div>
@@ -671,7 +727,10 @@
 
   refreshQuick();
   renderKids();
-  setInterval(renderKids, 60000);
+  // Håll "Om X min" och "Idag/Imorgon" aktuella, även när appen väcks från bakgrunden
+  const tick = () => { if (document.hidden) return; renderKids(); if (lastTrips.length && !searchCtl) render(); };
+  setInterval(tick, 30000);
+  document.addEventListener('visibilitychange', tick);
   if (!live() && !cfg.home) setTimeout(openSettings, 300);
   if (cfg.home && cfg.school) { setStop(fromI, cfg.home); setStop(toI, cfg.school); markQuick(); }
 })();
