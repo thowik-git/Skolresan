@@ -1,9 +1,14 @@
-# Skolresan 🚌
+# Skolresan
 
-En enkel reseplanerare för bussresor mellan hemmet och skolan, som en fristående webbapp (PWA).
+En reseplanerare för bussresor mellan hemmet och skolan, som en fristående webbapp (PWA).
 
-- Tidtabeller från Trafiklab **ResRobot v2.1** – alla bolag i Sverige
-- Visar avgångstid, ankomsttid och restid i minuter, med filter per bolag
-- Lägg till på hemskärmen för att använda som app
+- Barnen ser sina egna bussar i sin egen färg, föräldrar ser alla barnen på samma skärm
+- De tre sista bussarna som hinner till första lektionen och de tre första hem efter skoldagens slut
+- Tidtabeller från Trafiklab **ResRobot v2.1**, alla bolag i Sverige
+- Fri sökning mellan valfria hållplatser
 
-API-nyckeln ligger **inte** i koden. Den läggs in under ⚙️ i appen och sparas bara lokalt i webbläsaren.
+API-nyckel, namn och schema ligger **inte** i koden. De läggs in i appens inställningar och sparas bara på telefonen.
+
+Den tidigare designen finns i grenen `gammal-design`.
+
+Typsnittet Figtree används under SIL Open Font License, se `figtree-LICENSE.txt`.

@@ -10,33 +10,18 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<meta name="theme-color" content="#f6f7f9">
+<meta name="theme-color" content="#ffffff">
 <title>Skolresan</title>
 <style>
-  :root{
-    --bg:#f6f7f9; --card:#fff; --ink:#14171c; --muted:#68707d; --line:#e4e7ec;
-    --accent:#0a66d8; --accent-soft:#e8f1fd; --good:#12805c; --warn:#b54708; --warn-soft:#fff4e5;
-    --r:18px;
-  }
+  @font-face{font-family:Figtree;src:url(figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+  :root{--ink:#12233f;--bg:#fff;--card:#fff;--muted:#56617a;--line:#d9dfe9;--accent:#12233f;--accent-soft:#e9eef6;--good:#0f7050;--warn:#9a3d06;--warn-soft:#fff1e2;--r:22px;--user:#fff}
+  html{background:var(--user)}
+  body{margin:0;min-height:100vh;min-height:100dvh;background:var(--user);color:var(--ink);font-family:Figtree,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:500;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+  button,input,textarea,select{font-family:inherit}
+  h1,h2,p{margin:0}
+  [hidden]{display:none!important}
   *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    -webkit-font-smoothing:antialiased}
-  body{padding:calc(16px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
-  .wrap{max-width:560px;margin:0 auto}
-  header{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 14px}
-  h1{font-size:26px;margin:0;letter-spacing:-.02em}
-  .iconbtn{border:0;background:var(--card);width:44px;height:44px;border-radius:14px;font-size:20px;
-    box-shadow:0 1px 2px rgba(0,0,0,.06);cursor:pointer;color:var(--ink)}
-  .banner{background:var(--warn-soft);color:var(--warn);border-radius:14px;padding:10px 14px;font-size:14px;margin-bottom:12px;line-height:1.35}
-  .banner button{border:0;background:none;color:var(--warn);font-weight:700;text-decoration:underline;padding:0;font-size:14px;cursor:pointer}
 
-  .quick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
-  .quick button{border:0;border-radius:var(--r);background:var(--card);padding:14px 12px;font-size:17px;font-weight:650;
-    box-shadow:0 1px 2px rgba(0,0,0,.06);cursor:pointer;color:var(--ink);text-align:left}
-  .quick button small{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .quick button.on{background:var(--accent);color:#fff}
-  .quick button.on small{color:#d6e6fb}
 
   .card{background:var(--card);border-radius:var(--r);box-shadow:0 1px 2px rgba(0,0,0,.06);padding:14px}
   .field{position:relative}
@@ -97,18 +82,6 @@
   .step .sub{color:var(--muted);font-size:13px}
   .more{width:100%;margin-top:12px;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:14px;font-size:16px;font-weight:650;color:var(--accent);cursor:pointer}
 
-  .kids{display:grid;gap:10px;margin-bottom:12px}
-  .kid{background:var(--card);border-radius:var(--r);box-shadow:0 1px 2px rgba(0,0,0,.06);padding:12px 12px 12px}
-  .kid .kname{font-size:15px;font-weight:750;margin:0 0 8px 4px}
-  .kid .kbtns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-  .kid button{border:0;border-radius:14px;background:var(--accent-soft);color:var(--accent);padding:12px;font-size:16px;font-weight:700;text-align:left;cursor:pointer}
-  .kid button small{display:block;font-size:13px;font-weight:550;color:var(--ink);opacity:.7;margin-top:3px}
-  .kid button:disabled{background:#eef0f3;color:var(--muted)}
-  .ctx{background:var(--accent);color:#fff;border-radius:var(--r);padding:14px 16px;margin-top:14px}
-  .ctx b{display:block;font-size:18px}
-  .ctx span{font-size:14px;opacity:.9;display:block}
-  .trip.fit{border-color:var(--good)}
-  .tag.fit{background:#e3f4ec;color:var(--good)}
   .dlg h3{font-size:17px;margin:20px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
   .kedit{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
   .kedit .nm{width:100%;font-size:17px;font-weight:700;border:0;border-bottom:1.5px solid var(--line);padding:4px 2px 8px;margin-bottom:8px;outline:none;color:var(--ink);background:none}
@@ -131,26 +104,98 @@
   .btn-pri{background:var(--accent);color:#fff}
   .btn-sec{background:#eef0f3;color:var(--ink)}
   a{color:var(--accent)}
+
+  /* Vyer */
+  .view{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+    padding:calc(20px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
+  .view button,.plain{border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  .head{display:flex;align-items:center}
+  .head>div{flex:1;min-width:0}
+  .head h1{font-size:34px;line-height:1.05;font-weight:900;letter-spacing:-.03em}
+  .head p{margin-top:3px;font-size:17px}
+  .ib{width:48px;height:48px;flex:none;padding:0;display:grid;place-items:center}
+  .ib:disabled{opacity:.3}
+  .ib svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+  .note{margin-top:14px;padding:12px 14px;border-radius:16px;background:#fff;font-size:15px;line-height:1.4}
+  .note button{padding:6px 0;font-size:15px;font-weight:700;text-decoration:underline}
+  .cta{display:block;width:100%;min-height:56px;margin-top:12px;border-radius:28px;font-size:18px;font-weight:700;text-align:center}
+  .view .cta,.cta{background:var(--ink);color:#fff}
+
+  /* Barnets vy */
+  .sec{margin-top:30px}
+  .sech{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:4px}
+  .sech h2{font-size:22px;line-height:1.2;font-weight:800;letter-spacing:-.02em}
+  .sech span{font-size:17px;font-weight:700}
+  .bus{width:100%;min-height:60px;padding:0;display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left}
+  .bus b{font-size:40px;line-height:1;font-weight:800;letter-spacing:-.03em}
+  .bus span{font-size:17px;line-height:1.3;text-align:right}
+  .view .bus.big{width:calc(100% + 16px);min-height:112px;margin:4px -8px;padding:8px 14px 8px 10px;border-radius:24px;background:var(--ink);color:#fff}
+  .bus.big b{font-size:clamp(60px,20vw,78px);font-weight:900;letter-spacing:-.055em}
+  .bus.big span{width:126px;flex:none;font-size:16px;text-align:left}
+  .bus.big strong{font-weight:800;display:block}
+  .gone{opacity:.62}
+  .msg{padding:14px 0;font-size:17px;line-height:1.4}
+  .msg button{display:block;padding:10px 0;font-size:17px;font-weight:700;text-decoration:underline}
+  .grow{flex:1;min-height:22px}
+  .week{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .view .week button{height:68px;padding:0;border-radius:18px;background:rgba(255,255,255,.42);font-size:15px;font-weight:600}
+  .view .week button.on{background:#fff}
+  .view .week button:disabled{background:none}
+  .week b{display:block;margin-top:3px;font-size:17px;font-weight:800}
+
+  /* Föräldravyn */
+  .view.par{padding-left:0;padding-right:0;padding-bottom:env(safe-area-inset-bottom)}
+  .par .head{padding:0 12px 16px 22px}
+  .par .note{margin:0 20px 14px;background:var(--accent-soft)}
+  .half{flex:1;min-height:308px;padding:12px 12px 16px 22px}
+  .half .top2{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0;text-align:left}
+  .half h2{font-size:26px;font-weight:800}
+  .cols{margin-top:4px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .cols p{margin-bottom:6px;font-size:16px;line-height:1.3}
+  .cols p strong{font-weight:800;display:block}
+  .mini{display:block;width:100%;min-height:44px;padding:0;text-align:left;font-size:28px;line-height:1;font-weight:700;letter-spacing:-.02em}
+  .mini.big{min-height:88px;font-size:clamp(46px,14.6vw,58px);font-weight:900;letter-spacing:-.055em}
+  .mini.big span{display:block;margin-top:5px;font-size:16px;font-weight:600;letter-spacing:0}
+  .half .msg{font-size:16px;padding:8px 0}
+  .foot{display:flex;justify-content:space-between;padding:12px 22px}
+  .foot button{min-height:52px;padding:0;font-size:17px;font-weight:700}
+
+  /* Första starten */
+  .pick h1{margin:36px 0 26px;font-size:42px;line-height:1.08;font-weight:900;letter-spacing:-.03em}
+  .view .who{width:100%;min-height:128px;margin-bottom:12px;padding:16px 24px;border-radius:30px;text-align:left}
+  .who b{display:block;font-size:42px;line-height:1.1;font-weight:900;letter-spacing:-.03em}
+  .who span{display:block;margin-top:4px;font-size:17px}
+  .pick p{font-size:17px;line-height:1.4}
+  .code{width:100%;min-height:110px;padding:12px;font-size:16px;border:1.5px solid var(--line);border-radius:14px;color:var(--ink);resize:vertical;word-break:break-all}
+  .codemsg{min-height:22px;margin-top:6px;font-size:15px}
+
+  .cols2{display:flex;gap:8px;margin:12px 0 16px}
+  .sw{flex:0 1 44px;min-width:0;aspect-ratio:1;border-radius:50%;border:0;padding:0;cursor:pointer}
+  .sw[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
+  .dlg{color:var(--ink)}
+  .dlg select{width:100%;font-size:18px;padding:14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+  .dlg h2{font-weight:900;font-size:28px;letter-spacing:-.02em}
+  .dlg h3{font-weight:800;font-size:20px}
+  .dlg p{font-size:15px;color:var(--ink)}
+  dialog .big{font-size:44px;font-weight:900;letter-spacing:-.04em;line-height:1.1}
+  #search .card{box-shadow:none;padding:0;margin-top:20px}
+  #search .trip,#search .more{background:var(--accent-soft);box-shadow:none}
+  #search .trip.best{background:#fff}
+  #search .line{background:#fff}
+  #search .go{background:var(--ink);color:#fff}
+  #search .trip.best .line{background:var(--accent-soft)}
+  #search .seg button.on{background:#fff}
+  #search .chip{background:#fff;border:1.5px solid var(--line)}#search .chip.on{background:var(--ink)}
+  #search .swap{border:1.5px solid var(--line)}
+  #search .sugg button{background:#fff}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>Skolresan 🚌</h1>
-    <button class="iconbtn" id="openSettings" aria-label="Inställningar">⚙️</button>
-  </header>
+<main id="app"></main>
 
-  <div class="banner" id="demoBanner" hidden>
-    <b>Demoläge</b> – tiderna är påhittade. Lägg in din ResRobot-nyckel för riktiga avgångar. <button id="bannerSettings">Inställningar</button>
-  </div>
-
-  <div class="kids" id="kids"></div>
-
-  <div class="quick">
-    <button id="toSchool">🏠 → 🏫 Till skolan<small id="toSchoolSub">Ställ in hem och skola</small></button>
-    <button id="toHome">🏫 → 🏠 Hem<small id="toHomeSub">Ställ in hem och skola</small></button>
-  </div>
-
+<main id="search" class="view" hidden>
+  <div class="head"><button class="ib" id="back" aria-label="Tillbaka" style="margin-left:-14px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div><h1>Sök resa</h1></div></div>
   <form class="card" id="form" autocomplete="off">
     <div class="stops">
       <div class="col">
@@ -183,41 +228,49 @@
     </div>
     <button class="go" id="go" type="submit">Sök resa</button>
   </form>
-
   <div id="out"></div>
-</div>
+</main>
 
 <dialog id="settings">
   <form class="dlg" method="dialog" id="settingsForm" autocomplete="off">
     <h2>Inställningar</h2>
+    <div class="field"><label for="sUser">Vem använder telefonen?</label><select id="sUser"></select></div>
     <div id="apiTop"></div>
     <div class="field">
-      <label for="sHome">🏠 Hemmets hållplats</label>
+      <label for="sHome">Hemmets hållplats</label>
       <input id="sHome" placeholder="Sök hållplats">
       <div class="sugg"></div>
     </div>
     <div class="field">
-      <label for="sSchool">🏫 Skolans hållplats</label>
+      <label for="sSchool">Skolans hållplats</label>
       <input id="sSchool" placeholder="Sök hållplats">
       <div class="sugg"></div>
     </div>
     <div class="field">
-      <label for="sWalk">🚶 Längsta gångavstånd till hållplats (meter)</label>
+      <label for="sWalk">Längsta gångavstånd till hållplats (meter)</label>
       <input id="sWalk" type="number" inputmode="numeric" min="0" max="3000" step="50" placeholder="500">
     </div>
-    <h3>🎒 Barnens schema</h3>
+    <h3>Barnens schema</h3>
     <div id="kidsEdit"></div>
     <div class="two">
-      <div class="field"><label for="sMargin">Framme före lektion (min)</label><input id="sMargin" type="number" inputmode="numeric" min="0" max="60"></div>
-      <div class="field"><label for="sAfter">Från lektion till buss (min)</label><input id="sAfter" type="number" inputmode="numeric" min="0" max="60"></div>
+      <div class="field"><label for="sMargin">Framme före första lektionen (minuter)</label><input id="sMargin" type="number" inputmode="numeric" min="0" max="60"></div>
+      <div class="field"><label for="sAfter">Från skoldagens slut till bussen (minuter)</label><input id="sAfter" type="number" inputmode="numeric" min="0" max="60"></div>
     </div>
     <section id="apiSec">
-    <h3>🔑 API</h3>
+    <h3>API-nyckel</h3>
     <div class="field">
       <label for="sKey">ResRobot API-nyckel (Trafiklab)</label>
       <input id="sKey" placeholder="Lämna tomt för demoläge" inputmode="text" spellcheck="false">
     </div>
     <p>Skapa ett gratis konto på <a href="https://www.trafiklab.se" target="_blank" rel="noopener">trafiklab.se</a>, lägg till API:t <b>ResRobot v2.1</b> i ett projekt och klistra in nyckeln här. ResRobot har tidtabeller för alla bolag i Sverige. Nyckeln sparas bara i den här webbläsaren.</p>
+    </section>
+    <section id="shareSec">
+      <h3>Fler telefoner</h3>
+      <p>Kopiera inställningarna och skicka dem till en annan telefon. Klistra in dem där första gången appen startar, eller här nedanför. Koden innehåller API-nyckeln och schemat, så skicka den bara inom familjen.</p>
+      <button type="button" class="cta" id="copyCode">Kopiera inställningarna</button>
+      <div class="field" style="margin-top:12px"><label for="sCode">Kod</label><textarea class="code" id="sCode" spellcheck="false" autocapitalize="off" placeholder="Klistra in en kod här"></textarea></div>
+      <button type="button" class="more" id="useCode">Använd koden</button>
+      <div class="codemsg" id="codeMsg" role="status"></div>
     </section>
     <div class="actions" id="sActions">
       <button type="button" class="btn-sec" id="sCancel">Avbryt</button>
@@ -225,6 +278,8 @@
     </div>
   </form>
 </dialog>
+
+<dialog id="tripDlg"><div class="dlg"><div id="tripBody"></div><div class="actions"><button type="button" class="btn-pri" id="tripClose">Stäng</button></div></div></dialog>
 
 <script>
 (() => {
@@ -234,9 +289,11 @@
 
   // ---------- Lagring ----------
   const defaultKids = () => ['Barn 1', 'Barn 2'].map(name => ({ name, first:{}, last:{} }));
-  let cfg = { key:'', home:null, school:null, busOnly:true, maxWalk:500, margin:10, after:5, kids:null };
+  let cfg = { key:'', home:null, school:null, busOnly:true, maxWalk:500, margin:5, after:5, kids:null, user:null };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch(e){}
   if (!Array.isArray(cfg.kids) || !cfg.kids.length) cfg.kids = defaultKids();
+  // Gamla installationer hade 10 minuter som förval före lektionen, nu är det 5
+  if (cfg.v !== 2) { if (cfg.margin === 10) cfg.margin = 5; cfg.v = 2; }
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(cfg)); } catch(e){} };
   // Medan inställningarna är öppna gäller nyckeln som står i fältet, så att rätt hållplatser föreslås
   const activeKey = () => ($('#settings').open ? $('#sKey').value : cfg.key || '').trim();
@@ -257,38 +314,16 @@
   // ---------- Demodata ----------
   const DEMO_STOPS = ['Björkvägen','Centralstationen','Ekbacken','Folkets park','Granvägen','Hemvägen','Kyrkan','Lindgården','Mossvägen','Norra torget','Rådhuset','Sjöstugan','Skolvägen','Solbackaskolan','Stationsgatan','Torget','Vallmovägen','Ängsskolan','Östra skolan']
     .map((n,i) => ({ name:n, id:'demo'+i }));
-  const OPERATORS = ['Länstrafiken','Nobina','Keolis','Transdev','Arriva','Bergkvarabuss','Vy Buss'];
-  function hash(s){ let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
-  function rng(seed){ return () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296; }
-
+  // Påhittad tidtabell: en buss i kvarten, så att demoläget beter sig som det riktiga
   function demoTrips(from, to, when, arrival){
-    const r = rng(hash(from.name + to.name + ymd(when) + when.getHours()));
-    const base = 12 + Math.floor(r()*12);
-    const trips = [];
-    let t = new Date(when); t.setSeconds(0,0);
-    if (arrival) t = new Date(t.getTime() - (base+25)*60000);
-    t = new Date(t.getTime() + Math.floor(r()*6)*60000);
-    for (let i=0; i<6; i++){
-      const op = OPERATORS[Math.floor(r()*OPERATORS.length)];
-      const transfer = r() < .25;
-      const dur = base + Math.floor(r()*7) + (transfer ? 6 : 0);
-      const dep = new Date(t), arrT = new Date(t.getTime() + dur*60000);
-      const legs = [];
-      if (transfer){
-        const mid = new Date(dep.getTime() + Math.round(dur*.45)*60000);
-        const mid2 = new Date(mid.getTime() + 4*60000);
-        const op2 = OPERATORS[Math.floor(r()*OPERATORS.length)];
-        legs.push(jny(from.name, 'Centralstationen', dep, mid, String(1+Math.floor(r()*20)), op));
-        legs.push({ type:'WALK', dur:2 });
-        legs.push(jny('Centralstationen', to.name, mid2, arrT, String(100+Math.floor(r()*80)), op2));
-      } else {
-        legs.push(jny(from.name, to.name, dep, arrT, String(1+Math.floor(r()*40)), op));
-      }
-      trips.push({ dep, arr:arrT, legs, depRt:null, arrRt: r()<.15 ? new Date(arrT.getTime()+ (1+Math.floor(r()*3))*60000) : null });
-      t = new Date(t.getTime() + (7 + Math.floor(r()*12))*60000);
-    }
-    return trips;
-    function jny(a,b,d1,d2,num,op){ return { type:'JNY', from:a, to:b, dep:d1, arr:d2, line:num, operator:op, cat:'Buss', direction:b }; }
+    const off = [...from.name + to.name].reduce((n, c) => n + c.charCodeAt(0), 0) % 15;
+    const day = new Date(when); day.setHours(5, off, 0, 0);
+    const all = Array.from({ length:76 }, (_, i) => {
+      const dep = addMin(day, i*15), late = i % 3 === 2, dur = late ? 24 : 19;
+      return { dep, arr:addMin(dep, dur), legs:[{ type:'JNY', from:from.name, to:to.name, dep, arr:addMin(dep, dur),
+        line: late ? '41' : '12', operator: late ? 'Demobolaget' : 'Exempeltrafik', cat:'Buss', direction:to.name }] };
+    });
+    return arrival ? all.filter(t => t.arr <= when).slice(-6) : all.filter(t => t.dep >= when).slice(0, 6);
   }
 
   // ---------- ResRobot ----------
@@ -394,117 +429,259 @@
   }
   function setStop(input, s){ input._stop = s || null; input.value = s ? s.name : ''; }
 
-  // ---------- Tillstånd ----------
+  // ---------- Sökvyn: tillstånd ----------
   const fromI = $('#from'), toI = $('#to');
   let mode = 'now', lastTrips = [], opFilter = 'Alla', lastQuery = null, searchCtl = null;
-  let ctx = null;          // barnets resa: { title, sub, kind:'arr'|'dep', target:Date }
   const open = new Set();  // utfällda resor
-  // Lämna barnets sökning; dess datum och klockslag ska inte hänga kvar i nästa sökning
-  const leaveKid = resetTime => { if (ctx && resetTime) setMode('now'); ctx = null; };
-
-  autocomplete(fromI, () => { leaveKid(); markQuick(); toI._stop ? search() : toI.focus(); });
-  autocomplete(toI, () => { leaveKid(); markQuick(); if (fromI._stop) search(); });
-
-  $('#swap').onclick = () => { const a = fromI._stop, b = toI._stop; leaveKid(true); setStop(fromI, b); setStop(toI, a); markQuick(); if (a && b) search(); };
-
+  autocomplete(fromI, () => { toI._stop ? search() : toI.focus(); });
+  autocomplete(toI, () => { if (fromI._stop) search(); });
+  $('#swap').onclick = () => { const a = fromI._stop, b = toI._stop; setStop(fromI, b); setStop(toI, a); if (a && b) search(); };
   $('#mode').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    setMode(b.dataset.m);
+    mode = b.dataset.m;
+    [...$('#mode').children].forEach(x => x.classList.toggle('on', x === b));
+    $('#when').classList.toggle('show', mode !== 'now');
     if (mode !== 'now' && !$('#time').value) { const d = new Date(); $('#date').value = ymd(d); $('#time').value = hm(d); }
   });
-
   $('#busOnly').checked = cfg.busOnly;
   $('#busOnly').onchange = e => { cfg.busOnly = e.target.checked; save(); if (fromI._stop && toI._stop) search(); };
 
-  function refreshQuick(){
-    const ok = cfg.home && cfg.school;
-    $('#toSchoolSub').textContent = ok ? `${cfg.home.name} → ${cfg.school.name}` : 'Ställ in hem och skola';
-    $('#toHomeSub').textContent = ok ? `${cfg.school.name} → ${cfg.home.name}` : 'Ställ in hem och skola';
-    $('#demoBanner').hidden = live();
-  }
-  function markQuick(){
-    const f = fromI._stop?.id, t = toI._stop?.id;
-    $('#toSchool').classList.toggle('on', !!cfg.home && f === cfg.home.id && t === cfg.school?.id);
-    $('#toHome').classList.toggle('on', !!cfg.school && f === cfg.school.id && t === cfg.home?.id);
-  }
-  function quick(a, b){
-    if (!cfg.home || !cfg.school) return openSettings();
-    setStop(fromI, cfg[a]); setStop(toI, cfg[b]); markQuick(); search();
-  }
-  $('#toSchool').onclick = () => { leaveKid(true); quick('home','school'); };
-  $('#toHome').onclick = () => { leaveKid(true); quick('school','home'); };
-
-  // ---------- Barnens schema ----------
+  // ---------- Dagar och schema ----------
   const WD = ['Sön','Mån','Tis','Ons','Tor','Fre','Lör'];
-  const WDL = ['söndag','måndag','tisdag','onsdag','torsdag','fredag','lördag'];
-
+  const COLORS = [['#ff9a6b','Orange'],['#a9d2ff','Blå'],['#ffd035','Gul'],['#93dfb5','Grön'],['#ffb1cd','Rosa'],['#cdbcff','Lila']];
+  const colorOf = i => (COLORS[cfg.kids[i].color ?? i] || COLORS[0])[0];
+  const addMin = (d, m) => new Date(d.getTime() + m*60000);
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
   const atTime = (day, t) => { const [H,M] = t.split(':').map(Number); const d = new Date(day); d.setHours(H, M, 0, 0); return d; };
-  function nextSchoolDay(kid, key, isDone){
-    const now = new Date();
-    for (let i = 0; i < 14; i++) {
-      const d = new Date(now); d.setDate(now.getDate() + i); d.setHours(0,0,0,0);
-      const t = kid[key][d.getDay()];
-      if (!t) continue;
-      if (i === 0 && isDone(atTime(d, t), now)) continue;
-      return { day:d, t, at:atTime(d, t) };
+  const cap = s => s[0].toUpperCase() + s.slice(1);
+  const longDate = d => d.toLocaleDateString('sv-SE', { weekday:'long', day:'numeric', month:'long' });
+  const dayTitle = d => { const n = Math.round((d - today()) / 864e5); return n === 0 ? 'Idag' : n === 1 ? 'Imorgon' : cap(d.toLocaleDateString('sv-SE', { weekday:'long' })); };
+  const hasDay = (k, d) => !!(k.first[d.getDay()] || k.last[d.getDay()]);
+  const hasPlan = k => !!k.name && [1,2,3,4,5].some(n => k.first[n] || k.last[n]);
+  // Dagen gäller tills två timmar efter att barnet slutat, sedan visas nästa skoldag
+  const dayOver = (k, d) => new Date() > addMin(atTime(d, k.last[d.getDay()] || k.first[d.getDay()]), 120);
+  function schoolDay(kids, from, step){
+    for (let i = 0, d = from; i < 14; i++, d = addDays(d, step)) {
+      if (d < today()) return null;
+      if (kids.some(k => hasDay(k, d) && !dayOver(k, d))) return d;
     }
     return null;
   }
-  const dayLabel = d => {
-    const t = new Date(); t.setHours(0,0,0,0);
-    const diff = Math.round((d - t) / 864e5);
-    return diff === 0 ? 'Idag' : diff === 1 ? 'Imorgon' : WDL[d.getDay()][0].toUpperCase() + WDL[d.getDay()].slice(1);
+
+  // ---------- Bussar till och från skolan ----------
+  // Tre sista bussarna som hinner till första lektionen, tre första efter sista lektionen
+  const CACHE = 'skolresan.tider.v1';
+  const mem = new Map();       // nyckel -> { trips, at, busy, err }
+  const revive = t => ({ ...t, dep:new Date(t.dep), arr:new Date(t.arr), legs:t.legs.map(l => l.dep ? { ...l, dep:new Date(l.dep), arr:new Date(l.arr) } : l) });
+  try {
+    for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem(CACHE) || '{}')))
+      if (new Date(v.day) >= today()) mem.set(k, { day:v.day, at:v.at, trips:v.trips.map(revive) });
+  } catch(e){}
+  function saveCache(){
+    const o = {};
+    for (const [k, v] of mem) if (v.trips && live()) o[k] = { day:v.day, at:v.at, trips:v.trips };
+    try { localStorage.setItem(CACHE, JSON.stringify(o)); } catch(e){}
+  }
+  const target = (kid, day, dir) => {
+    const t = kid[dir === 'to' ? 'first' : 'last'][day.getDay()];
+    return t ? addMin(atTime(day, t), dir === 'to' ? -cfg.margin : cfg.after) : null;
   };
-  const addMin = (d, m) => new Date(d.getTime() + m*60000);
+  const busKey = (tgt, dir) => [dir, ymd(tgt), hm(tgt), cfg.home.id, cfg.school.id, +cfg.busOnly, maxWalk()].join('|');
 
-  function plan(kid, dir){
-    if (dir === 'to') {
-      // Nästa första lektion som inte redan har börjat
-      const n = nextSchoolDay(kid, 'first', (at, now) => now > at);
-      return n && { ...n, target: addMin(n.at, -cfg.margin) };
+  // Ta bort resor som både går tidigare och kommer fram senare än en annan resa
+  function sensible(list){
+    const out = []; let best = Infinity;
+    for (const t of [...list].sort((a,b) => a.dep - b.dep || b.arr - a.arr).reverse())
+      if (+t.arr < best) { out.unshift(t); best = +t.arr; }
+    return out;
+  }
+  async function fetchBuses(tgt, dir){
+    const to = dir === 'to', a = to ? cfg.home : cfg.school, b = to ? cfg.school : cfg.home;
+    let all = [], ok = [], when = tgt;
+    for (let i = 0; i < 3; i++) {
+      const got = live() ? await liveTrips(a, b, when, to) : demoTrips(a, b, when, to);
+      all = all.concat(got);
+      ok = sensible(all.filter(t => t.legs.some(l => l.type === 'JNY') && ymd(t.dep) === ymd(tgt) && (to ? t.arr <= tgt : t.dep >= tgt)));
+      if (ok.length >= 3 || !got.length) break;
+      const next = to ? addMin(new Date(Math.min(...got.map(t => +t.arr))), -1) : addMin(new Date(Math.max(...got.map(t => +t.dep))), 1);
+      if ((to ? next >= when : next <= when) || ymd(next) !== ymd(tgt)) break;
+      when = next;
     }
-    // Hem: sista lektion idag så länge det är inom 3 h efter, annars nästa skoldag
-    const n = nextSchoolDay(kid, 'last', (at, now) => now > addMin(at, 180));
-    return n && { ...n, target: addMin(n.at, cfg.after) };
+    return to ? ok.slice(-3) : ok.slice(0, 3);
+  }
+  // Tidtabellen ändras sällan: samma dag gäller hämtade tider en timme, annars tolv
+  const fresh = m => m && m.trips && !m.stale && Date.now() - m.at < (m.day === ymd(new Date()) ? 1 : 12) * 36e5;
+  async function load(tgt, dir, force){
+    const k = busKey(tgt, dir), old = mem.get(k);
+    if (old && (old.busy || (!force && (fresh(old) || old.err)))) return;
+    const m = { ...old, day:ymd(tgt), busy:true, err:null };
+    mem.set(k, m);
+    try { m.trips = await fetchBuses(tgt, dir); m.at = Date.now(); m.stale = m.busy = false; saveCache(); }
+    catch(e) { m.err = e.message; m.busy = false; }
+    if (mem.get(k) === m) draw();
   }
 
-  function renderKids(){
-    const box = $('#kids');
-    const kids = cfg.kids.filter(k => k.name && (Object.keys(k.first).length || Object.keys(k.last).length));
-    if (!kids.length) { box.innerHTML = ''; return; }
-    box.innerHTML = kids.map(k => {
-      const i = cfg.kids.indexOf(k);
-      const a = plan(k, 'to'), b = plan(k, 'home');
-      return `<div class="kid"><div class="kname">🎒 ${esc(k.name)}</div><div class="kbtns">
-        <button data-k="${i}" data-d="to" ${a ? '' : 'disabled'}>🏫 Till skolan<small>${a ? `${dayLabel(a.day)} · lektion ${a.t}` : 'Inget schema'}</small></button>
-        <button data-k="${i}" data-d="home" ${b ? '' : 'disabled'}>🏠 Hem<small>${b ? `${dayLabel(b.day)} · slutar ${b.t}` : 'Inget schema'}</small></button>
-      </div></div>`;
+  // ---------- Vyer ----------
+  const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+  const I = {
+    back: svg('<path d="M15 5l-7 7 7 7"/>'), next: svg('<path d="M9 5l7 7-7 7"/>'),
+    find: svg('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),
+    set: svg('<path d="M4 8h9M19 8h1M4 16h2M12 16h8"/><circle cx="16" cy="8" r="2.6"/><circle cx="9" cy="16" r="2.6"/>')
+  };
+  const ib = (act, label, icon, extra = '') => `<button class="ib" data-act="${act}" aria-label="${label}" ${extra}>${icon}</button>`;
+  let sel = null;     // vald dag, null = nästa skoldag
+  let peek = null;    // barnet som föräldern har öppnat
+  let shown = [];     // bussarna på skärmen, för detaljrutan
+
+  const kindOf = cat => /tunnelbana/i.test(cat) ? 'Tunnelbana' : /spårv/i.test(cat) ? 'Spårvagn' : /tåg/i.test(cat) ? 'Tåg' : /färj|båt/i.test(cat) ? 'Båt' : 'Buss';
+  const lineOf = t => { const j = t.legs.filter(l => l.type === 'JNY'); return kindOf(j[0].cat) + ' ' + j.map(l => l.line).join(' + '); };
+
+  function buses(kid, day, dir, small){
+    const tgt = target(kid, day, dir), to = dir === 'to';
+    if (!tgt) return `<div class="msg">${to ? 'Ingen starttid' : 'Ingen sluttid'} i schemat.</div>`;
+    const k = busKey(tgt, dir), m = mem.get(k);
+    load(tgt, dir);
+    const now = mem.get(k) || m || {};
+    if (!now.trips) return now.err
+      ? `<div class="msg">${esc(now.err)}<button data-act="retry">Försök igen</button></div>`
+      : '<div class="msg" role="status">Hämtar bussar…</div>';
+    if (!now.trips.length) return `<div class="msg">${to ? `Hittade ingen buss som är framme senast ${hm(tgt)}.` : `Hittade ingen buss efter ${hm(tgt)}.`}</div>`;
+    const main = to ? now.trips.length - 1 : 0, word = to ? 'framme' : 'hemma';
+    return now.trips.map((t, i) => {
+      const n = shown.push(t) - 1, gone = t.dep < new Date();
+      const cls = `${small ? 'mini' : 'bus'} ${i === main ? 'big' : ''} ${gone ? 'gone' : ''}`, at = `${word} ${hm(t.arr)}`;
+      if (small) return `<button class="${cls}" data-trip="${n}">${hm(t.dep)}${i === main ? `<span>${gone ? 'Har gått' : cap(at)}</span>` : ''}</button>`;
+      return i === main
+        ? `<button class="${cls}" data-trip="${n}"><b>${hm(t.dep)}</b><span><strong>${gone ? 'Har gått' : to ? 'Sista i tid' : 'Första hem'}</strong>${esc(lineOf(t))}<br>${cap(at)}</span></button>`
+        : `<button class="${cls}" data-trip="${n}"><b>${hm(t.dep)}</b><span>${gone ? 'Har gått' : `${esc(lineOf(t))}, ${at}`}</span></button>`;
+    }).join('') + (now.err && !small ? `<div class="msg">Kunde inte uppdatera. Tiderna hämtades ${new Date(now.at).toLocaleString('sv-SE', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' })}.<button data-act="retry">Försök igen</button></div>` : '');
+  }
+
+  const demoNote = () => live() ? '' : '<div class="note"><b>Demoläge.</b> Tiderna är påhittade tills du lägger in en ResRobot-nyckel. <button data-act="settings">Öppna inställningar</button></div>';
+  const ready = () => cfg.home && cfg.school;
+
+  function kidView(i){
+    const kid = cfg.kids[i], day = sel || schoolDay([kid], today(), 1);
+    const head = (h, p) => `<div class="head">${peek != null ? ib('close', 'Tillbaka till båda barnen', I.back, 'style="margin-left:-14px"') : ''}<div><h1>${h}</h1><p>${p}</p></div>${ib('search', 'Sök annan resa', I.find)}${ib('settings', 'Inställningar', I.set)}</div>${demoNote()}`;
+    if (!ready() || !day) return `<div class="view">${head(esc(kid.name), 'Dina bussar')}<div class="msg" style="margin-top:20px">${ready() ? 'Lägg in schemat för att se bussarna.' : 'Välj hållplats för hemmet och skolan för att se bussarna.'}</div><button class="cta" data-act="settings">Öppna inställningar</button></div>`;
+    const wd = day.getDay(), mon = addDays(day, 1 - wd);
+    const week = [0,1,2,3,4].map(n => {
+      const d = addDays(mon, n), t = hasDay(kid, d) && target(kid, d, 'to');
+      const over = d < today() || (hasDay(kid, d) && dayOver(kid, d));
+      const m = t && !over && mem.get(busKey(t, 'to'));
+      const txt = !hasDay(kid, d) ? 'Ledig' : over ? 'Slut' : m && m.trips && m.trips.length ? hm(m.trips[m.trips.length-1].dep) : '–';
+      return `<button data-day="${ymd(d)}" class="${+d === +day ? 'on' : ''}" ${over || !hasDay(kid, d) ? 'disabled' : ''} ${+d === +day ? 'aria-current="date"' : ''}>${WD[d.getDay()]}<b>${txt}</b></button>`;
     }).join('');
+    const sec = (dir, h, p) => `<section class="sec"><div class="sech"><h2>${h}</h2><span>${p}</span></div>${buses(kid, day, dir)}</section>`;
+    const html = `<div class="view">${head(dayTitle(day), `${esc(kid.name)}, ${longDate(day)}`)}
+      ${sec('to', 'Till skolan', kid.first[wd] ? 'Lektion ' + esc(kid.first[wd]) : '')}
+      ${sec('home', 'Hem', kid.last[wd] ? 'Slutar ' + esc(kid.last[wd]) : '')}
+      <div class="grow"></div><div class="week">${week}</div></div>`;
+    // Veckans övriga dagar hämtas en i taget, efter dagens bussar
+    const busy = [...mem.values()].some(m => m.busy);
+    if (!busy) for (let n = 0; n < 5; n++) {
+      const d = addDays(mon, n), t = d >= today() && hasDay(kid, d) && !dayOver(kid, d) && target(kid, d, 'to');
+      const m = t && mem.get(busKey(t, 'to'));
+      if (t && !fresh(m) && !(m && m.err)) { load(t, 'to'); break; }
+    }
+    return html;
   }
 
-  $('#kids').addEventListener('click', e => {
-    const b = e.target.closest('button[data-k]');
-    if (b) kidSearch(cfg.kids[+b.dataset.k], b.dataset.d);
+  function parentView(){
+    const kids = cfg.kids.map((k, i) => ({ k, i })).filter(x => hasPlan(x.k)), list = kids.map(x => x.k);
+    const day = sel || schoolDay(list, today(), 1);
+    const foot = '<div class="foot"><button data-act="search">Sök annan resa</button><button data-act="settings">Inställningar</button></div>';
+    if (!ready() || !day) return `<div class="view par"><div class="head"><div><h1>Skolresan</h1></div></div><div style="padding:0 22px;flex:1"><div class="msg">${ready() ? 'Lägg in barnens schema för att se bussarna.' : 'Välj hållplats för hemmet och skolan för att se bussarna.'}</div><button class="cta" data-act="settings">Öppna inställningar</button></div>${foot}</div>`;
+    const prev = schoolDay(list, addDays(day, -1), -1), next = schoolDay(list, addDays(day, 1), 1), wd = day.getDay();
+    return `<div class="view par"><div class="head"><div><h1>${dayTitle(day)}</h1><p>${cap(longDate(day))}</p></div>
+      ${ib('go', 'Föregående skoldag', I.back, prev ? `data-day="${ymd(prev)}"` : 'disabled')}${ib('go', 'Nästa skoldag', I.next, next ? `data-day="${ymd(next)}"` : 'disabled')}</div>${demoNote()}
+      ${kids.map(({ k, i }) => `<section class="half" style="background:${colorOf(i)}"><button class="top2" data-kid="${i}" aria-label="Öppna vyn för ${esc(k.name)}"><h2>${esc(k.name)}</h2><span class="ib">${I.next}</span></button>
+        ${hasDay(k, day) ? `<div class="cols"><div><p><strong>Till skolan</strong>${k.first[wd] ? 'Lektion ' + esc(k.first[wd]) : ''}</p>${buses(k, day, 'to', true)}</div><div><p><strong>Hem</strong>${k.last[wd] ? 'Slutar ' + esc(k.last[wd]) : ''}</p>${buses(k, day, 'home', true)}</div></div>` : '<div class="msg">Ledig den här dagen.</div>'}</section>`).join('')}${foot}</div>`;
+  }
+
+  function startView(){
+    const kids = cfg.kids.map((k, i) => ({ k, i })).filter(x => hasPlan(x.k));
+    if (!kids.length) return `<div class="view pick"><h1>Välkommen till Skolresan</h1>
+      <p>Är appen redan inställd på en annan telefon? Kopiera inställningarna där och klistra in dem här.</p>
+      <label for="startCode" style="margin:16px 0 6px;font-size:15px;font-weight:700">Kod från den andra telefonen</label>
+      <textarea class="code" id="startCode" spellcheck="false" autocapitalize="off"></textarea>
+      <div class="codemsg" id="startMsg" role="status"></div>
+      <button class="cta" data-act="code">Använd koden</button>
+      <div class="grow"></div><p>Är det här den första telefonen?</p>
+      <button class="cta" data-act="settings" style="background:var(--accent-soft);color:var(--ink)">Ställ in från början</button></div>`;
+    return `<div class="view pick"><h1>Vem använder den här telefonen?</h1>
+      ${kids.map(({ k, i }) => `<button class="who" data-user="${i}" style="background:${colorOf(i)}"><b>${esc(k.name)}</b><span>Visar bara dina bussar</span></button>`).join('')}
+      <button class="who" data-user="parent" style="background:var(--ink);color:#fff"><b>Förälder</b><span>Visar ${kids.length > 1 ? 'alla barnen' : 'barnets bussar'}</span></button>
+      <div class="grow"></div><p>Telefonen kommer ihåg valet. Du kan ändra det under inställningar.</p></div>`;
+  }
+
+  let lastHTML = '';
+  function draw(){
+    const inSearch = location.hash === '#sok';
+    $('#search').hidden = !inSearch; $('#app').hidden = inSearch;
+    if (sel && sel < today()) sel = null;
+    if (cfg.user !== 'parent' && cfg.user != null && !cfg.kids[cfg.user]) cfg.user = null;
+    const kid = peek != null ? peek : typeof cfg.user === 'number' ? cfg.user : null;
+    const color = inSearch || kid == null ? '#ffffff' : colorOf(kid);
+    document.documentElement.style.setProperty('--user', color);
+    $('meta[name=theme-color]').content = color;
+    if (inSearch) return;
+    shown = [];
+    const html = cfg.user == null ? startView() : kid != null ? kidView(kid) : parentView();
+    if (html === lastHTML) return;          // rör inte sidan i onödan
+    const code = $('#startCode')?.value;
+    $('#app').innerHTML = lastHTML = html;
+    if (code && $('#startCode')) $('#startCode').value = code;
+  }
+
+  $('#app').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const { act, day, user, kid, trip } = b.dataset;
+    if (user != null) { cfg.user = user === 'parent' ? user : +user; sel = null; save(); scrollTo(0, 0); }
+    else if (trip != null) return showTrip(shown[+trip]);
+    else if (day) sel = toDate(day, '00:00');
+    else if (kid != null) { peek = +kid; if (sel && !hasDay(cfg.kids[peek], sel)) sel = null; scrollTo(0, 0); }
+    else if (act === 'close') peek = null;
+    else if (act === 'settings') return openSettings();
+    else if (act === 'search') { setStop(fromI, cfg.home); setStop(toI, cfg.school); location.hash = 'sok'; return; }
+    else if (act === 'retry') { for (const m of mem.values()) { m.err = null; m.stale = true; } }
+    else if (act === 'code') { $('#startMsg').textContent = useCode($('#startCode').value) ? '' : 'Koden gick inte att läsa. Kopiera hela koden och försök igen.'; }
+    draw();
   });
+  $('#back').onclick = () => { location.hash = ''; };
+  addEventListener('hashchange', () => { cancelSearch(); draw(); scrollTo(0, 0); });
 
-  function setMode(m){
-    mode = m;
-    [...$('#mode').children].forEach(x => x.classList.toggle('on', x.dataset.m === m));
-    $('#when').classList.toggle('show', m !== 'now');
+  function showTrip(t){
+    const j = t.legs.filter(l => l.type === 'JNY'), ops = [...new Set(j.map(l => l.operator))];
+    $('#tripBody').innerHTML = `<h2>${esc(lineOf(t))}</h2><div class="big">${hm(t.dep)} – ${hm(t.arr)}</div>
+      <p>${mins(t.dep, t.arr)} minuter, ${j.length > 1 ? `${j.length - 1} byte${j.length > 2 ? 'n' : ''}` : 'inga byten'}. ${esc(ops.join(' och '))}.</p>${stepsHTML(t)}`;
+    $('#tripDlg').showModal();
   }
+  $('#tripClose').onclick = () => $('#tripDlg').close();
+  $('#tripDlg').onclick = e => { if (e.target === $('#tripDlg')) $('#tripDlg').close(); };
 
-  function kidSearch(kid, dir){
-    if (!cfg.home || !cfg.school) return openSettings();
-    const p = plan(kid, dir); if (!p) return;
-    if (dir === 'to') { setStop(fromI, cfg.home); setStop(toI, cfg.school); setMode('arr'); }
-    else { setStop(fromI, cfg.school); setStop(toI, cfg.home); setMode('dep'); }
-    $('#date').value = ymd(p.target); $('#time').value = hm(p.target);
-    markQuick();
-    const dl = dayLabel(p.day).toLowerCase();
-    ctx = dir === 'to'
-      ? { kind:'arr', target:p.target, title:`${kid.name} till skolan ${dl}`, sub:`Första lektion ${p.t} · framme senast ${hm(p.target)}` }
-      : { kind:'dep', target:p.target, title:`${kid.name} hem ${dl}`, sub:`Slutar ${p.t} · bussar från ${hm(p.target)}` };
-    search();
+  // ---------- Flytta inställningar mellan telefoner ----------
+  const SHARE = ['key','home','school','busOnly','maxWalk','margin','after','kids'];
+  function makeCode(){
+    const bytes = new TextEncoder().encode(JSON.stringify(Object.fromEntries(SHARE.map(k => [k, cfg[k]]))));
+    return 'SKOLRESAN:' + btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function useCode(text){
+    try {
+      const raw = /SKOLRESAN:([\w-]+)/.exec(text.replace(/\s/g, ''))[1].replace(/-/g, '+').replace(/_/g, '/');
+      const c = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(raw), x => x.charCodeAt(0))));
+      const stop = s => s && s.id && s.name ? { id:String(s.id), name:String(s.name) } : null;
+      const times = o => Object.fromEntries(Object.entries(o || {}).filter(([d, t]) => /^[1-5]$/.test(d) && /^\d\d:\d\d$/.test(t)));
+      const num = (v, def, max) => Number.isFinite(v) && v >= 0 ? Math.min(v, max) : def;
+      if (!Array.isArray(c.kids) || !c.kids.length) return false;
+      Object.assign(cfg, { key:String(c.key || ''), home:stop(c.home), school:stop(c.school), busOnly:c.busOnly !== false,
+        maxWalk:num(c.maxWalk, 500, 3000), margin:num(c.margin, 5, 60), after:num(c.after, 5, 60),
+        kids:c.kids.map((k, i) => ({ name:String(k.name || ''), color:COLORS[k.color] ? k.color : i % COLORS.length, first:times(k.first), last:times(k.last) })) });
+      if (typeof cfg.user === 'number' && !(cfg.kids[cfg.user] && hasPlan(cfg.kids[cfg.user]))) cfg.user = null;
+      save(); mem.clear(); sel = peek = null; $('#busOnly').checked = cfg.busOnly;
+      return true;
+    } catch(e) { return false; }
   }
 
   // Import av kalenderfil (.ics)
@@ -525,12 +702,11 @@
       const o = days[k] || (days[k] = { day:new Date(a.getFullYear(), a.getMonth(), a.getDate()), first:a, last:b });
       if (a < o.first) o.first = a; if (b > o.last) o.last = b;
     }
-    const today = new Date(); today.setHours(0,0,0,0);
     const res = { first:{}, last:{} }; let n = 0;
     for (let wd = 1; wd <= 5; wd++) {
       const list = Object.values(days).filter(o => o.day.getDay() === wd).sort((x,y) => x.day - y.day);
       if (!list.length) continue;
-      const pick = list.find(o => o.day >= today) || list[list.length-1];
+      const pick = list.find(o => o.day >= today()) || list[list.length-1];
       res.first[wd] = hm(pick.first); res.last[wd] = hm(pick.last); n++;
     }
     return { ...res, n, events: Object.keys(days).length };
@@ -539,17 +715,22 @@
   function renderKidsEdit(){
     $('#kidsEdit').innerHTML = cfg.kids.map((k, i) => `
       <div class="kedit" data-i="${i}">
-        <input class="nm" value="${esc(k.name)}" placeholder="Namn">
+        <input class="nm" value="${esc(k.name)}" placeholder="Namn" aria-label="Barnets namn">
+        <div class="cols2" role="group" aria-label="Färg">${COLORS.map(([c, n], j) => `<button type="button" class="sw" data-c="${j}" style="background:${c}" aria-label="${n}" aria-pressed="${j === (k.color ?? i)}"></button>`).join('')}</div>
         <div class="sched">
           <div></div><div class="h">Första lektion</div><div class="h">Sista slutar</div>
           ${[1,2,3,4,5].map(wd => `<span>${WD[wd]}</span>
-            <input type="time" data-f="${wd}" value="${esc(k.first[wd] || '')}">
-            <input type="time" data-l="${wd}" value="${esc(k.last[wd] || '')}">`).join('')}
+            <input type="time" aria-label="${WD[wd]}, första lektion" data-f="${wd}" value="${esc(k.first[wd] || '')}">
+            <input type="time" aria-label="${WD[wd]}, sista slutar" data-l="${wd}" value="${esc(k.last[wd] || '')}">`).join('')}
         </div>
-        <label class="ics">📅 Importera schema från kalenderfil (.ics)<input type="file" accept=".ics,text/calendar"></label>
+        <label class="ics">Importera schema från kalenderfil (.ics)<input type="file" accept=".ics,text/calendar"></label>
         <div class="icsmsg"></div>
       </div>`).join('');
     $('#kidsEdit').querySelectorAll('.kedit').forEach(box => {
+      box.querySelector('.cols2').onclick = e => {
+        const b = e.target.closest('.sw');
+        if (b) box.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-pressed', x === b));
+      };
       box.querySelector('input[type=file]').onchange = async e => {
         const f = e.target.files[0]; if (!f) return;
         const msg = box.querySelector('.icsmsg');
@@ -568,7 +749,7 @@
   }
   function readKidsEdit(){
     return [...$('#kidsEdit').querySelectorAll('.kedit')].map(box => {
-      const k = { name: box.querySelector('.nm').value.trim(), first:{}, last:{} };
+      const k = { name: box.querySelector('.nm').value.trim(), color:+box.querySelector('.sw[aria-pressed=true]').dataset.c, first:{}, last:{} };
       for (let wd = 1; wd <= 5; wd++) {
         const a = box.querySelector(`[data-f="${wd}"]`).value, b = box.querySelector(`[data-l="${wd}"]`).value;
         if (a) k.first[wd] = a; if (b) k.last[wd] = b;
@@ -584,30 +765,43 @@
   function openSettings(){
     setStop(sHome, cfg.home); setStop(sSchool, cfg.school); $('#sKey').value = cfg.key || ''; $('#sWalk').value = cfg.maxWalk;
     $('#sMargin').value = cfg.margin; $('#sAfter').value = cfg.after; renderKidsEdit();
+    $('#sUser').innerHTML = [['', 'Fråga när appen startar'], ...cfg.kids.map((k, i) => [i, k.name || `Barn ${i + 1}`]), ['parent', 'Förälder']]
+      .map(([v, n]) => `<option value="${v}" ${String(cfg.user ?? '') === String(v) ? 'selected' : ''}>${esc(n)}</option>`).join('');
+    $('#sCode').value = ''; $('#codeMsg').textContent = '';
+    $('#shareSec').hidden = !cfg.kids.some(hasPlan);
     // Utan nyckel hamnar API-delen överst, eftersom hållplatserna beror på den
-    if (cfg.key) $('#sActions').before($('#apiSec')); else $('#apiTop').after($('#apiSec'));
+    if (cfg.key) $('#shareSec').before($('#apiSec')); else $('#apiTop').after($('#apiSec'));
     try { dlg.showModal(); } catch(e){ dlg.setAttribute('open',''); }
   }
-  $('#openSettings').onclick = openSettings;
-  $('#bannerSettings').onclick = openSettings;
   $('#sCancel').onclick = () => dlg.close();
   $('#sSave').onclick = () => {
     const wasLive = !!(cfg.key || '').trim();
     cfg.key = $('#sKey').value.trim();
     const num = (id, def, max) => { const v = parseInt($(id).value, 10); return Number.isFinite(v) && v >= 0 ? Math.min(v, max) : def; };
     cfg.maxWalk = num('#sWalk', 500, 3000);
-    cfg.margin = num('#sMargin', 10, 60); cfg.after = num('#sAfter', 5, 60);
+    cfg.margin = num('#sMargin', 5, 60); cfg.after = num('#sAfter', 5, 60);
     cfg.kids = readKidsEdit();
     const pick = (input, old) => usable(input._stop || (input.value.trim() ? old : null));
     cfg.home = pick(sHome, cfg.home); cfg.school = pick(sSchool, cfg.school);
+    const u = $('#sUser').value;
+    cfg.user = u === '' ? null : u === 'parent' ? u : +u;
     save(); dlg.close();
     if (wasLive !== live()) { cancelSearch(); lastTrips = []; $('#out').innerHTML = ''; }
-    leaveKid(true); setStop(fromI, cfg.home); setStop(toI, cfg.school);
-    refreshQuick(); markQuick(); renderKids();
+    mem.clear(); sel = peek = null; draw();
+  };
+  $('#copyCode').onclick = async () => {
+    // Det som är sparat kopieras, inte ändringar som ännu inte sparats
+    $('#sCode').value = makeCode();
+    try { await navigator.clipboard.writeText($('#sCode').value); $('#codeMsg').textContent = 'Kopierat. Klistra in det i ett meddelande till den andra telefonen.'; }
+    catch(e) { $('#sCode').select(); $('#codeMsg').textContent = 'Markera koden ovanför och kopiera den.'; }
+  };
+  $('#useCode').onclick = () => {
+    if (useCode($('#sCode').value)) { dlg.close(); draw(); }
+    else $('#codeMsg').textContent = 'Koden gick inte att läsa. Kopiera hela koden och försök igen.';
   };
 
   // ---------- Sök ----------
-  $('#form').addEventListener('submit', e => { e.preventDefault(); leaveKid(); search(); });
+  $('#form').addEventListener('submit', e => { e.preventDefault(); search(); });
 
   function whenNow(){
     if (mode === 'now') return { when:new Date(), arrival:false };
@@ -619,7 +813,7 @@
     const out = $('#out');
     const q = later ? { ...lastQuery } : { from:fromI._stop, to:toI._stop, ...whenNow() };
     cancelSearch();                       // bara den senaste sökningen får visas
-    const fail = text => { lastTrips = []; out.innerHTML = `${ctxHTML()}<div class="err">${esc(text)}</div>`; };
+    const fail = text => { lastTrips = []; out.innerHTML = `<div class="err">${esc(text)}</div>`; };
     if (!q.from || !q.to) return fail('Välj både avgångs- och ankomsthållplats i listan som visas när du skriver.');
     if (q.from.id === q.to.id) return fail('Avgång och ankomst är samma hållplats.');
     if (later) { q.when = addMin(new Date(Math.max(...lastTrips.map(t => +t.dep))), 1); q.arrival = false; }
@@ -654,26 +848,18 @@
   const opsOf = t => [...new Set(t.legs.filter(l => l.type==='JNY').map(l => l.operator))];
   const mins = (a,b) => Math.round((b - a)/60000);
 
-  const ctxHTML = extra => ctx ? `<div class="ctx"><b>${esc(ctx.title)}</b><span>${esc(ctx.sub)}</span>${extra ? `<span>${esc(extra)}</span>` : ''}</div>` : '';
-  const icon = cat => /tunnelbana/i.test(cat) ? '🚇' : /spårv/i.test(cat) ? '🚊' : /tåg/i.test(cat) ? '🚆' : /färj|båt/i.test(cat) ? '⛴️' : '🚌';
 
   function render(note){
     const out = $('#out');
-    if (!lastTrips.length) { out.innerHTML = `${ctxHTML()}<div class="status">Inga resor hittades för den tiden.${cfg.busOnly ? ' Prova att slå av ”Endast buss”.' : ''} Längsta gångavstånd är ${maxWalk()} m – kan ändras under ⚙️.</div>`; return; }
+    if (!lastTrips.length) { out.innerHTML = `<div class="status">Inga resor hittades för den tiden.${cfg.busOnly ? ' Prova att slå av ”Endast buss”.' : ''} Längsta gångavstånd är ${maxWalk()} m – kan ändras i inställningarna.</div>`; return; }
     const ops = [...new Set(lastTrips.flatMap(opsOf))].sort((a,b)=>a.localeCompare(b,'sv'));
     const shown = lastTrips.filter(t => opFilter === 'Alla' || opsOf(t).includes(opFilter));
     const fastest = Math.min(...shown.map(t => mins(t.depRt||t.dep, t.arrRt||t.arr)));
     const now = new Date();
     const firstUpcoming = shown.findIndex(t => (t.depRt||t.dep) >= now);
-    let fit = -1;
-    if (ctx && ctx.kind === 'arr') {
-      shown.forEach((t, i) => { if ((t.arrRt||t.arr) <= ctx.target && (fit < 0 || (t.depRt||t.dep) > (shown[fit].depRt||shown[fit].dep))) fit = i; });
-    } else if (ctx) fit = shown.findIndex(t => (t.depRt||t.dep) >= ctx.target);
-    const noFit = ctx && fit < 0 ? (ctx.kind === 'arr' ? 'Ingen av resorna är framme i tid.' : 'Ingen av resorna går efter skolan.') : '';
-
-    out.innerHTML = `${ctxHTML(noFit)}
+    out.innerHTML = `
       ${ops.length > 1 ? `<div class="filters">${['Alla', ...ops].map(o => `<button class="chip ${o===opFilter?'on':''}" data-op="${esc(o)}">${esc(o)}</button>`).join('')}</div>` : '<div style="height:4px"></div>'}
-      <div class="trips">${shown.map((t,i) => tripHTML(t, fastest, now, !ctx && i === firstUpcoming, i === fit)).join('')}</div>
+      <div class="trips">${shown.map((t,i) => tripHTML(t, fastest, now, i === firstUpcoming)).join('')}</div>
       ${note ? `<div class="err">${esc(note)}</div>` : ''}
       <button class="more" id="more">Visa senare resor</button>`;
   }
@@ -685,7 +871,12 @@
     else if (trip) { const k = trip.dataset.key; open.has(k) ? open.delete(k) : open.add(k); trip.classList.toggle('open'); }
   });
 
-  function tripHTML(t, fastest, now, next, fit){
+  const stepsHTML = t => t.legs.map(l => l.type === 'JNY'
+      ? `<div class="step"><b>${hm(l.depRt||l.dep)}</b><div>${esc(l.from)}<div class="sub">${esc(l.cat)} ${esc(l.line)} mot ${esc(l.direction)} · ${esc(l.operator)}</div></div></div>
+         <div class="step"><b>${hm(l.arrRt||l.arr)}</b><div>${esc(l.to)}</div></div>`
+      : `<div class="step"><b></b><div class="sub">${l.type === 'WAIT' ? 'Byte' : 'Gå'} ${l.dur} min${l.dist ? ` (${l.dist} m)` : ''}</div></div>`).join('');
+
+  function tripHTML(t, fastest, now, next){
     const dep = t.depRt || t.dep, arr = t.arrRt || t.arr;
     const d = mins(dep, arr);
     const jny = t.legs.filter(l => l.type === 'JNY');
@@ -701,38 +892,34 @@
     const rt = (delayDep || delayArr) ? `<span class="rt">${delayDep ? `Avgår ${delayDep>0?'+':''}${delayDep} min` : ''}${delayDep && delayArr ? ' · ' : ''}${delayArr ? `Framme ${delayArr>0?'+':''}${delayArr} min` : ''} (realtid)</span>` : '';
 
     const chips = t.legs.map(l => l.type === 'JNY'
-      ? `<span class="line">${icon(l.cat)} ${esc(l.line)} <i>${esc(l.operator)}</i></span>`
-      : `<span class="walk">${l.type === 'WAIT' ? 'Byte' : '🚶'} ${l.dur} min</span>`).join('<span class="sep">›</span>');
-
-    const steps = t.legs.map(l => l.type === 'JNY'
-      ? `<div class="step"><b>${hm(l.depRt||l.dep)}</b><div>${esc(l.from)}<div class="sub">${esc(l.cat)} ${esc(l.line)} mot ${esc(l.direction)} · ${esc(l.operator)}</div></div></div>
-         <div class="step"><b>${hm(l.arrRt||l.arr)}</b><div>${esc(l.to)}</div></div>`
-      : `<div class="step"><b></b><div class="sub">${l.type === 'WAIT' ? 'Byte' : '🚶 Gå'} ${l.dur} min${l.dist ? ` (${l.dist} m)` : ''}</div></div>`).join('');
+      ? `<span class="line">${kindOf(l.cat)} ${esc(l.line)} <i>${esc(l.operator)}</i></span>`
+      : `<span class="walk">${l.type === 'WAIT' ? 'Byte' : 'Gå'} ${l.dur} min</span>`).join('<span class="sep">›</span>');
 
     const tags = [];
-    if (fit) tags.push('✓ Passar bäst');
     if (next) tags.push('Nästa avgång');
     if (d === fastest) tags.push('Snabbast');
-    return `<div class="trip ${fit ? 'fit' : next ? 'best' : ''} ${open.has(tripKey(t)) ? 'open' : ''}" data-key="${esc(tripKey(t))}">
-      ${tags.length ? `<span class="tag ${fit ? 'fit' : ''}">${tags.join(' · ')}</span>` : ''}
+    return `<div class="trip ${next ? 'best' : ''} ${open.has(tripKey(t)) ? 'open' : ''}" data-key="${esc(tripKey(t))}">
+      ${tags.length ? `<span class="tag">${tags.join(' · ')}</span>` : ''}
       <div class="top">
         <div><div class="times">${hm(dep)}<span class="arrow">→</span>${hm(arr)}</div>${rt}</div>
         <div class="dur"><b>${d}</b><span>min</span></div>
       </div>
       <div class="legs">${chips}</div>
       <div class="meta"><span>${changes ? `${changes} byte` + (changes>1?'n':'') : 'Direkt, inga byten'}</span><span>${when}</span></div>
-      <div class="detail">${steps}</div>
+      <div class="detail">${stepsHTML(t)}</div>
     </div>`;
   }
 
-  refreshQuick();
-  renderKids();
-  // Håll "Om X min" och "Idag/Imorgon" aktuella, även när appen väcks från bakgrunden
-  const tick = () => { if (document.hidden) return; renderKids(); if (lastTrips.length && !searchCtl) render(); };
+  // Håll dagar och tider aktuella, även när appen väcks från bakgrunden
+  let hiddenAt = 0;
+  const tick = () => { if (document.hidden) return; draw(); if (lastTrips.length && !searchCtl) render(); };
   setInterval(tick, 30000);
-  document.addEventListener('visibilitychange', tick);
-  if (!live() && !cfg.home) setTimeout(openSettings, 300);
-  if (cfg.home && cfg.school) { setStop(fromI, cfg.home); setStop(toI, cfg.school); markQuick(); }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (Date.now() - hiddenAt > 10*60000) { sel = peek = null; for (const m of mem.values()) m.err = null; }
+    tick();
+  });
+  draw();
 })();
 </script>
 </body>
